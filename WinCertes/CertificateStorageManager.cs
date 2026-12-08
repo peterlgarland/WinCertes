@@ -59,12 +59,11 @@ namespace WinCertes
                 _logger.Info(string.Format(Resources.CertificateStorageManager.StoreCertificateSubject, Certificate.Subject));
                 // Now let's try to import the full chain
                 try {
-                    X509Certificate2Collection certCol = new X509Certificate2Collection();
-                    X509KeyStorageFlags flags = X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.PersistKeySet;
-                    certCol.Add(X509CertificateLoader.LoadPkcs12FromFile(AuthenticatedPFX.PfxFullPath, AuthenticatedPFX.PfxPassword, flags));
-//                    certCol.Import(AuthenticatedPFX.PfxFullPath, AuthenticatedPFX.PfxPassword, flags);
+                    // LoadPkcs12FromFile only returns the leaf certificate, so load the whole collection to get the issuers.
+                    // Keys are not needed here (only CA certs are imported), so don't persist a second copy of the private key.
+                    X509Certificate2Collection certCol = X509CertificateLoader.LoadPkcs12CollectionFromFile(AuthenticatedPFX.PfxFullPath, AuthenticatedPFX.PfxPassword, X509KeyStorageFlags.EphemeralKeySet);
                     foreach (X509Certificate2 certFile in certCol) {
-                        if (certFile.Equals(Certificate)) continue;
+                        if (certFile.HasPrivateKey || certFile.Thumbprint == Certificate.Thumbprint) continue;
                         store = new X509Store(StoreName.CertificateAuthority, StoreLocation.LocalMachine);
                         store.Open(OpenFlags.ReadWrite);
                         store.Add(certFile);

@@ -203,7 +203,7 @@ namespace WinCertes
             actionToolStripStatusLabel.Text = Resources.WinCertesForm.ExecutingPS;
 
             // Execute PowerShell Script (won't do anything if option is null)
-            Utils.ExecutePowerShell(_winCertesOptions.ScriptFile, pfx, _winCertesOptions.ScriptExecutionPolicy);
+            Utils.ExecutePowerShell(_winCertesOptions.PsScript ? _winCertesOptions.ScriptFile : null, pfx, _winCertesOptions.PsExecPolicy ? _winCertesOptions.ScriptExecutionPolicy : null);
 
             actionToolStripStatusLabel.Text = Resources.WinCertesForm.CreatingTaskIfRequired;
 

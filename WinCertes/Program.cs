@@ -72,7 +72,8 @@ namespace WinCertes
                 { "l|listenport=", Resources.Program.OptionListenPort, (int v) => _winCertesOptions.HttpPort = v },
                 { "h|?|help", Resources.Program.OptionHelp, (v => _help = (v != null)) },
                 { "show", Resources.Program.OptionShow, v=> _show = (v != null ) },
-                { "reset", Resources.Program.OptionReset, (int v) => _extra = v },
+                { "reset", Resources.Program.OptionReset, v => _reset = (v != null) },
+                { "extra:", Resources.Program.OptionExtra, (int v) => _extra = (v < 1 ? 1 : v) },
                 { "no-csp", Resources.Program.OptionNoCSP, v=> _winCertesOptions.NoCsp = (v != null) },
                 { "setopt={:}", Resources.Program.OptionSetOpt, (k,v) => _winCertesOptions.MiscOpts.Add(k,v)  }
             };
@@ -84,6 +85,7 @@ namespace WinCertes
                 res = _options.Parse(args);
             }
             catch (Exception e) { WriteErrorMessageWithUsage(_options, e.Message); return false; }
+            if (res.Count > 0) { WriteErrorMessageWithUsage(_options, "Unknown option(s): " + string.Join(" ", res)); return false; }
             if (_help) { WriteErrorMessageWithUsage(_options, Resources.Program.NoCLIforGUI); return false; }
             if ((!_show) && (!_reset) && (_domains.Count == 0)) { WriteErrorMessageWithUsage(_options, Resources.Program.NoDomains); return false; }
             if (_winCertesOptions.Revoke > 5) { WriteErrorMessageWithUsage(_options, Resources.Program.RevokeReason); return false; }

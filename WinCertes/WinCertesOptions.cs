@@ -114,9 +114,13 @@ namespace WinCertes
                 ScriptFile = config.WriteAndReadStringParameter("scriptFile", ScriptFile);
                 ScriptExecutionPolicy = config.WriteAndReadStringParameter("scriptExecPolicy", ScriptExecutionPolicy);
                 // Writing renewal delay to conf
-                RenewalDelay = config.WriteAndReadIntParameter("renewalDays", RenewalDelay, 0);
+                // Default (30) must match the constructor default, otherwise every run overwrites the stored value
+                if (forceWrite) config.WriteIntParameter("renewalDays", RenewalDelay);
+                RenewalDelay = config.WriteAndReadIntParameter("renewalDays", RenewalDelay, 30);
                 // Writing HTTP listening Port in conf
-                HttpPort = config.WriteAndReadIntParameter("httpPort", HttpPort, 0);
+                // Default (80) must match the constructor default, otherwise every run overwrites the stored value
+                if (forceWrite) config.WriteIntParameter("httpPort", HttpPort);
+                HttpPort = config.WriteAndReadIntParameter("httpPort", HttpPort, 80);
                 // Should we store certificate in the CSP?
                 NoCsp = config.WriteAndReadBooleanParameter("noCsp", NoCsp);
                 // Let's store the CSP name, if any
